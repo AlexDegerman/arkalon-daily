@@ -45,6 +45,7 @@ export const BGM_TRACKS: Record<BGMContext, BGMTrack[]> = {
     }
   ]
 }
+
 function pickRandomTrack(context: BGMContext, excludeId?: string): BGMTrack {
   const tracks = BGM_TRACKS[context]
   const pool =
