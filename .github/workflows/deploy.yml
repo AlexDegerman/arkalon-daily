@@ -12,7 +12,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,16 +25,30 @@ jobs:
         id: sha
         run: echo "short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
+      # Preserve server-managed files (.env, compose.yml) during sync
       - name: Deploy source code to VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: '.,!node_modules,!.next,!.git,!.env*,!*.log,!.github,!.vscode,!assets,!*.mp4,!*.gif'
-          target: /opt/arkalon/arkalon-daily/
-          overwrite: true
-          rm: false
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -m 600 <(printf '%s\n' "$VPS_SSH_KEY") /tmp/deploy_key
+          rsync -az --delete \
+            -e "ssh -i /tmp/deploy_key -o StrictHostKeyChecking=no" \
+            --exclude='.env*' \
+            --exclude='compose.yml' \
+            --exclude='docker-compose*.yml' \
+            --exclude='node_modules' \
+            --exclude='.next' \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.vscode' \
+            --exclude='assets' \
+            --exclude='*.log' \
+            --exclude='*.mp4' \
+            --exclude='*.gif' \
+            ./ "${VPS_USER}@${VPS_HOST}:/opt/arkalon/arkalon-daily/"
+          rm -f /tmp/deploy_key
 
       - name: Build and restart on VPS
         uses: appleboy/ssh-action@v1
