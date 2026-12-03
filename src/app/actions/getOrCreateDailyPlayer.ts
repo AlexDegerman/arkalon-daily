@@ -40,8 +40,10 @@ export async function getOrCreateDailyPlayer() {
     const res = await fetch(`${networkUrl}/api/identity/provision`, {
       method: 'POST',
       headers: {
+        'Content-Type': 'application/json',
         'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET || ''
-      }
+      },
+      body: JSON.stringify({ sourceApp: 'daily' })
     })
 
     if (!res.ok) {
@@ -80,7 +82,7 @@ export async function getOrCreateDailyPlayer() {
           'Content-Type': 'application/json',
           'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET || ''
         },
-        body: JSON.stringify({ coreId })
+        body: JSON.stringify({ coreId, sourceApp: 'daily' })
       })
       if (res.ok) {
         const data = await res.json()
