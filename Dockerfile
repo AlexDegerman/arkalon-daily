@@ -5,7 +5,7 @@ FROM node:20-alpine AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci --frozen-lockfile
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci --frozen-lockfile
 
 # ---- builder stage ----
 FROM node:20-alpine AS builder
