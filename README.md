@@ -15,7 +15,7 @@ A browser daily puzzle platform that I designed, directed and operate solo with 
 | Role | Solo creator: design, direction, playtesting, deployment and operations. The code is LLM generated. |
 | Stack | Next.js 16 (App Router, Server Actions), TypeScript, Tailwind CSS v4, Zustand 5, PostgreSQL 17, Zod |
 | Technical highlights | Deterministic daily seeds with no server tick, server-authoritative scoring, a solvability proof for generated puzzles, a 60 fps render path that bypasses React |
-| Quality | 293 Vitest tests across 40 test files, CI on every push and pull request (type check, tests, build), health-checked Docker deploys |
+| Quality | 304 Vitest tests across 39 test files, CI on every push and pull request (type check, tests, build), health-checked Docker deploys |
 | Status | Live in production with the complete feature set; more puzzle families are planned |
 | AI use | Code, tests, text and graphics are LLM written, described in [How this was built](#how-this-was-built) |
 
@@ -123,7 +123,7 @@ Design decisions:
 
 ## Testing, CI/CD and operations
 
-293 Vitest tests across 40 test files (details in [TESTS.md](./TESTS.md)):
+304 Vitest tests across 39 test files (details in [TESTS.md](./TESTS.md)):
 
 | Area | Covers |
 | --- | --- |
@@ -163,7 +163,7 @@ I start with a detailed design, then have LLMs generate the project from it. Aft
 
 AI use, stated plainly:
 
-- **Code:** all of it is LLM generated, including the logo, the Tailwind and CSS interface and shaders, and the 293 tests.
+- **Code:** all of it is LLM generated, including the logo, the Tailwind and CSS interface and shaders, and the 304 tests.
 - **Text:** the Arkalon voice lines and interface copy were written with LLMs.
 - **Audio:** sound effects and music are free Pixabay assets. The Arkalon voice is not an audio file; it is the browser's built-in Web Speech API.
 - **Tools:** several LLMs were used across the project.
