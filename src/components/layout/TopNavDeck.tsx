@@ -1,12 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { FileText, Trophy, User, Gamepad2 } from 'lucide-react'
+import { FileText, Trophy, User, Gamepad2, Users } from 'lucide-react'
+import { useFriendsSummary } from '@alexdegerman/arkalonfriends'
 import { SoundControlButton } from '@/components/ui/SoundControlButton'
 import { useActiveView } from '@/hooks/useActiveView'
+import { getSummary } from '@/app/actions/friends'
+import { openFriends } from '@/components/friends/openFriends'
 
 export function TopNavDeck() {
   const activeView = useActiveView()
+  const { total, incomingRequests, unreadMessages } =
+    useFriendsSummary(getSummary)
+  const badgeLabel = total > 9 ? '9+' : String(total)
+  const badgeAriaLabel = `${incomingRequests} friend requests, ${unreadMessages} unread messages`
 
   return (
     <header className="sticky top-0 z-30 w-full backdrop-blur-md bg-bg-base/90 border-b border-border-subtle/50 px-3 sm:px-4 pt-3 pb-2.5">
@@ -44,7 +51,7 @@ export function TopNavDeck() {
 
         {/* In-UI Arcade Navigation Deck */}
         <nav
-          className="w-full max-w-md mx-auto grid grid-cols-3 gap-1 p-1 rounded-lg border border-border-subtle bg-surface-panel/90"
+          className="w-full max-w-md mx-auto grid grid-cols-4 gap-1 p-1 rounded-lg border border-border-subtle bg-surface-panel/90"
           aria-label="Main navigation"
         >
           <Link
@@ -56,7 +63,7 @@ export function TopNavDeck() {
                 : 'font-bold text-text-muted hover:text-text-primary hover:bg-bg-base/60 border border-transparent'
             ].join(' ')}
           >
-            <Gamepad2 size={13} />
+            <Gamepad2 size={13} className="hidden min-[380px]:inline" />
             <span>PUZZLES</span>
           </Link>
           <Link
@@ -68,7 +75,7 @@ export function TopNavDeck() {
                 : 'font-bold text-text-muted hover:text-text-primary hover:bg-bg-base/60 border border-transparent'
             ].join(' ')}
           >
-            <Trophy size={13} />
+            <Trophy size={13} className="hidden min-[380px]:inline" />
             <span>RANKS</span>
           </Link>
           <Link
@@ -80,9 +87,27 @@ export function TopNavDeck() {
                 : 'font-bold text-text-muted hover:text-text-primary hover:bg-bg-base/60 border border-transparent'
             ].join(' ')}
           >
-            <User size={13} />
+            <User size={13} className="hidden min-[380px]:inline" />
             <span>PROFILE</span>
           </Link>
+          <button
+            type="button"
+            onClick={() => void openFriends()}
+            aria-haspopup="dialog"
+            className="relative flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] uppercase tracking-wider transition-colors font-bold text-text-muted hover:text-text-primary hover:bg-bg-base/60 border border-transparent cursor-pointer"
+          >
+            <Users size={13} className="hidden min-[380px]:inline" />
+            <span>FRIENDS</span>
+            {total > 0 && (
+              <span
+                role="img"
+                aria-label={badgeAriaLabel}
+                className="absolute -top-1.5 -right-1 min-w-4 h-4 px-1 rounded-full flex items-center justify-center text-[9px] font-black leading-none bg-status-fail text-bg-base"
+              >
+                {badgeLabel}
+              </span>
+            )}
+          </button>
         </nav>
       </div>
     </header>

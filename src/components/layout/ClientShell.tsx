@@ -15,6 +15,7 @@ import { TTS_LINES } from '@/lib/ttsLines'
 import { useActiveView } from '@/hooks/useActiveView'
 import { useBGM } from '@/hooks/useBGM'
 import { TopNavDeck } from '@/components/layout/TopNavDeck'
+import { FriendsBridge } from '@/components/friends/FriendsBridge'
 import { useMusicStore } from '@/app/stores/musicStore'
 
 // Hydrates sound preferences from localStorage on mount
@@ -137,6 +138,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
     <>
       <WelcomeModal />
       <UpdateModal />
+      <FriendsBridge />
       {activeView !== 'game' && <TopNavDeck />}
       {children}
     </>

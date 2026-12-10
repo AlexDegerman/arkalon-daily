@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@source "../../node_modules/@alexdegerman/arkalonfriends/dist";
+
 @theme {
   --color-bg-base: #080b10;
   --color-surface-panel: #0f1622;
@@ -15,6 +17,18 @@
   --color-status-ready: #60a5fa;
   --color-text-primary: #e8edf4;
   --color-text-muted: #7c8ba1;
+
+  /* Friends package tokens */
+  --color-surface-card: #131d2c;
+  --color-bg-elevated: #162030;
+  --color-border-default: #24324a;
+  --color-text-inverted: #080b10;
+}
+
+:root {
+  --accent: #39ff8a;
+  --text-on-accent: #080b10;
+  --status-away: #f59e0b;
 }
 
 html,
