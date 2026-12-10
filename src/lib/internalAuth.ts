@@ -7,6 +7,8 @@ export function checkInternalSecret(req: Request): boolean {
   const header = req.headers.get('x-internal-secret') ?? ''
   const secret = SECRET()
   if (!secret || !header) return false
-  if (header.length !== secret.length) return false
-  return timingSafeEqual(Buffer.from(header), Buffer.from(secret))
+  const provided = Buffer.from(header)
+  const expected = Buffer.from(secret)
+  if (provided.length !== expected.length) return false
+  return timingSafeEqual(provided, expected)
 }

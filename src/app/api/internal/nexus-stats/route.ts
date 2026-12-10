@@ -69,7 +69,7 @@ const CATEGORY_SQL = `
   SELECT
     category,
     COUNT(*)::text AS attempts,
-    ROUND(COALESCE(AVG(normalized_score), 0), 1)::text AS avg_score
+    ROUND(COALESCE(AVG(normalized_score), 0)::numeric, 1)::text AS avg_score
   FROM daily_results
   GROUP BY category
 `
