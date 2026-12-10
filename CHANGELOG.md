@@ -2,6 +2,18 @@
 
 All notable updates to Arkalon Daily are documented here and surfaced in-app through the Update Modal and the `/updates` page.
 
+## [1.1] - Friends
+
+### Added
+
+* **Shared Friend List:** Integrated `@alexdegerman/arkalonfriends` 0.3.3 (pinned exact, served from GitHub Packages). A slide-in drawer hosted in `ClientShell` provides the friend list, pending requests, blocked list, private notes, presence, and friends-only chat. A fourth FRIENDS entry in the arcade navigation deck opens it and carries a badge combining incoming requests and unread messages.
+
+* **Hub-Owned Friend Data:** All friend, message, note, block, and report data lives on the Arkalon Network hub. Daily exposes 16 thin Server Action wrappers around the package's `createFriendActions`, calling secret-protected internal routes over container DNS. The hub owns all validation, friendship checks, the 100-friend limit, blocks, and rate limits.
+
+* **Presence:** A shared heartbeat reports presence with the `daily` app slug on every page, including during gameplay, so friends see "In Arkalon Daily" and the app appears in mutual app badges.
+
+* **Theme Bridge:** Package tokens mapped onto Daily's dark palette in the `@theme` block, plus an `@source` directive so Tailwind scans the package build.
+
 ## [1.0] - Platform Launch
 
 ### Added
