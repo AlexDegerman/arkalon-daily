@@ -43,7 +43,7 @@ export async function getOrCreateDailyPlayer() {
         'Content-Type': 'application/json',
         'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET || ''
       },
-      body: JSON.stringify({ sourceApp: 'daily' })
+      body: JSON.stringify({ coreId: coreId || undefined, sourceApp: 'daily' })
     })
 
     if (!res.ok) {
@@ -51,6 +51,7 @@ export async function getOrCreateDailyPlayer() {
     }
 
     const data = await res.json()
+    // The hub returns the existing identity when the cookie id is known
     coreId = data.coreId
     sessionToken = data.sessionToken
     nickname = data.nickname
@@ -66,14 +67,17 @@ export async function getOrCreateDailyPlayer() {
       path: '/',
       maxAge: ONE_YEAR
     })
-    cookieStore.set(SESSION_COOKIE, sessionToken!, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV !== 'development',
-      sameSite: 'lax',
-      ...(domain ? { domain } : {}),
-      path: '/',
-      maxAge: THIRTY_DAYS
-    })
+    // No token comes back while the identity still has a live session elsewhere
+    if (sessionToken) {
+      cookieStore.set(SESSION_COOKIE, sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV !== 'development',
+        sameSite: 'lax',
+        ...(domain ? { domain } : {}),
+        path: '/',
+        maxAge: THIRTY_DAYS
+      })
+    }
   } else {
     try {
       const res = await fetch(`${networkUrl}/api/identity/provision`, {
