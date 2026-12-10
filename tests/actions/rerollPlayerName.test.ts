@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { rerollPlayerName } from '@/app/actions/rerollPlayerName'
-import { cookies } from 'next/headers'
+import { resolveCoreId } from '@/lib/friendsSession'
 
 const { mockQuery, mockRelease, mockConnect, mockFetch } = vi.hoisted(() => ({
   mockQuery: vi.fn(),
@@ -13,19 +13,14 @@ vi.mock('@/lib/db', () => ({
   default: { connect: mockConnect }
 }))
 
-vi.mock('next/headers', () => ({
-  cookies: vi.fn()
+vi.mock('@/lib/friendsSession', () => ({
+  resolveCoreId: vi.fn()
 }))
 
 const CORE_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
 
-function mockCookies(coreId: string | undefined) {
-  vi.mocked(cookies).mockResolvedValue({
-    get: (name: string) => {
-      if (name === 'arkalon_core_id' && coreId) return { value: coreId }
-      return undefined
-    }
-  } as never)
+function mockSession(coreId: string | null) {
+  vi.mocked(resolveCoreId).mockResolvedValue(coreId)
 }
 
 beforeEach(() => {
@@ -40,22 +35,43 @@ afterEach(() => {
 
 describe('rerollPlayerName', () => {
   it('returns an error when there is no active session', async () => {
-    mockCookies(undefined)
+    mockSession(null)
     const res = await rerollPlayerName()
     expect(res.success).toBe(false)
     expect(res.error).toBe('No active session')
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('returns an internal error when session verification fails', async () => {
+    vi.mocked(resolveCoreId).mockRejectedValue(new Error('hub unreachable'))
+    const res = await rerollPlayerName()
+    expect(res.success).toBe(false)
+    expect(res.error).toBe('Internal server error')
+    expect(mockFetch).not.toHaveBeenCalled()
   })
 
   it('returns an error when the network hub fails', async () => {
-    mockCookies(CORE_ID)
+    mockSession(CORE_ID)
     mockFetch.mockResolvedValue({ ok: false } as never)
     const res = await rerollPlayerName()
     expect(res.success).toBe(false)
     expect(res.error).toBe('Network Hub failed to reroll')
   })
 
+  it('rerolls the verified core id', async () => {
+    mockSession(CORE_ID)
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ nickname: 'NewShinyName' })
+    } as never)
+    mockQuery.mockResolvedValue({ rows: [] })
+    await rerollPlayerName()
+    const body = JSON.parse(mockFetch.mock.calls[0][1].body)
+    expect(body).toEqual({ coreId: CORE_ID })
+  })
+
   it('syncs the new nickname to the local database', async () => {
-    mockCookies(CORE_ID)
+    mockSession(CORE_ID)
     mockFetch.mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ nickname: 'NewShinyName' })
@@ -73,7 +89,7 @@ describe('rerollPlayerName', () => {
   })
 
   it('returns an internal error when the fetch throws', async () => {
-    mockCookies(CORE_ID)
+    mockSession(CORE_ID)
     mockFetch.mockRejectedValue(new Error('network down'))
     const res = await rerollPlayerName()
     expect(res.success).toBe(false)
