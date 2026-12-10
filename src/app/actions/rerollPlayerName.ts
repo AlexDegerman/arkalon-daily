@@ -1,12 +1,16 @@
 'use server'
 
 import 'server-only'
-import { cookies } from 'next/headers'
 import pool from '@/lib/db'
+import { resolveCoreId } from '@/lib/friendsSession'
 
 export async function rerollPlayerName() {
-  const cookieStore = await cookies()
-  const coreId = cookieStore.get('arkalon_core_id')?.value
+  let coreId: string | null = null
+  try {
+    coreId = await resolveCoreId()
+  } catch {
+    return { success: false, error: 'Internal server error' }
+  }
 
   if (!coreId) {
     return { success: false, error: 'No active session' }
