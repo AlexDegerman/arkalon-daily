@@ -5,7 +5,9 @@ A browser daily puzzle platform that I designed, directed and operate solo with 
 **Play:** [https://daily.rpsleague.fi](https://daily.rpsleague.fi/?utm_source=github) (free, no ads, no email or password)
 
 <p align="center">
-  <img src="./assets/arkalon-daily-showcase.gif" width="280" alt="Arkalon Daily showcase: main menu followed by all five puzzle categories" />
+  <img src="./assets/daily-short.gif" width="280" alt="Arkalon Daily preview" />
+  <br />
+  <a href="https://network.rpsleague.fi/daily-long.mp4">Watch the full walkthrough with sound</a>
 </p>
 
 ## At a glance
